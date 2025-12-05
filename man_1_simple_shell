@@ -1,0 +1,158 @@
+.TH SIMPLE_SHELL 1 "December 2024" "1.0" "Simple Shell Manual"
+
+.SH NAME
+.B hsh
+\- simple command line interpreter (shell)
+
+.SH SYNOPSIS
+.B hsh
+.br
+.B echo "command" | ./hsh
+
+.SH DESCRIPTION
+.B hsh
+is a simple UNIX command line interpreter that replicates basic 
+functionality of /bin/sh. It reads commands from standard input 
+and executes them.
+
+.SS Features
+.IP \(bu
+Displays a prompt and waits for user input
+.IP \(bu
+Executes simple commands with arguments
+.IP \(bu
+Handles PATH to locate executables
+.IP \(bu
+Implements built-in commands
+.IP \(bu
+Handles errors gracefully
+.IP \(bu
+Handles EOF condition (Ctrl+D)
+
+.SH INVOCATION
+.SS Interactive Mode
+When started without arguments and with standard input connected 
+to a terminal, hsh operates in interactive mode, displaying a 
+prompt and waiting for commands.
+
+.SS Non-Interactive Mode
+When standard input is not connected to a terminal (e.g., piped 
+input), hsh reads and executes commands without displaying prompts.
+
+.SH COMMAND EXECUTION
+After parsing, hsh searches for the command:
+.IP 1.
+If command contains a slash (/), it is used as a path directly.
+.IP 2.
+Otherwise, hsh searches each directory in PATH for the command.
+.IP 3.
+If found and executable, the command is executed.
+.IP 4.
+If not found, an error message is printed.
+
+.SH BUILT-IN COMMANDS
+
+.TP
+.B exit [status]
+Exit the shell with the given status. If no status is provided, 
+exits with the status of the last executed command.
+
+.TP
+.B env
+Print the current environment variables.
+
+.TP
+.B setenv VARIABLE VALUE
+Set or update an environment variable.
+
+.TP
+.B unsetenv VARIABLE
+Remove an environment variable.
+
+.TP
+.B cd [directory]
+Change the current working directory. If no directory is given, 
+change to HOME. If directory is "-", change to OLDPWD.
+
+.SH OPERATORS
+
+.TP
+.B ;
+Command separator. Commands separated by ; are executed sequentially.
+
+.TP
+.B &&
+Logical AND. The second command is executed only if the first 
+command succeeds (returns 0).
+
+.TP
+.B ||
+Logical OR. The second command is executed only if the first 
+command fails (returns non-zero).
+
+.SH VARIABLE EXPANSION
+
+.TP
+.B $?
+Expands to the exit status of the most recently executed command.
+
+.TP
+.B $$
+Expands to the process ID of the shell.
+
+.SH EXIT STATUS
+.TP
+.B 0
+Success
+.TP
+.B 1
+General errors
+.TP
+.B 2
+Misuse of shell builtins
+.TP
+.B 126
+Command found but not executable
+.TP
+.B 127
+Command not found
+
+.SH EXAMPLES
+
+.TP
+Interactive mode:
+.nf
+$ ./hsh
+($) ls -la
+($) pwd
+($) exit
+.fi
+
+.TP
+Non-interactive mode:
+.nf
+$ echo "ls -la" | ./hsh
+$ cat commands.txt | ./hsh
+.fi
+
+.TP
+Using operators:
+.nf
+($) ls /tmp && echo "success"
+($) ls /nonexistent || echo "failed"
+($) echo hello ; echo world
+.fi
+
+.SH SEE ALSO
+.BR sh (1),
+.BR bash (1),
+.BR execve (2),
+.BR fork (2),
+.BR wait (2)
+
+.SH BUGS
+Report bugs to the project maintainers.
+
+.SH AUTHORS
+See the AUTHORS file for list of contributors.
+
